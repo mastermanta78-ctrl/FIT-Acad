@@ -794,7 +794,7 @@ Remember: You're talking to young athletes aged 14-24. Be encouraging and positi
 
 @api_router.post("/jarvis/chat", response_model=ChatResponse)
 async def chat_with_jarvis(message: ChatMessage, user: dict = Depends(get_current_user)):
-    if not openai_client:
+    if not EMERGENT_LLM_KEY:
         raise HTTPException(status_code=500, detail="AI service not configured")
     
     # Get user's sport for context
@@ -802,21 +802,35 @@ async def chat_with_jarvis(message: ChatMessage, user: dict = Depends(get_curren
     sport = profile.get("sport", "general") if profile else "general"
     
     # Build context
-    context = f"User's sport: {sport}. Age: {profile.get('age', 'unknown')}."
+    context = f"User's sport: {sport}. Age: {profile.get('age', 'unknown') if profile else 'unknown'}."
     
     try:
-        response = await openai_client.chat.completions.create(
-            model="gpt-5.2",
-            messages=[
-                {"role": "system", "content": JARVIS_SYSTEM_PROMPT},
-                {"role": "system", "content": context},
-                {"role": "user", "content": message.message}
-            ],
-            max_tokens=500,
-            temperature=0.7
-        )
-        
-        ai_response = response.choices[0].message.content
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.post(
+                "https://api.openai.com/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {EMERGENT_LLM_KEY}",
+                    "Content-Type": "application/json",
+                    "X-Emergent-Key": EMERGENT_LLM_KEY
+                },
+                json={
+                    "model": "gpt-4o-mini",
+                    "messages": [
+                        {"role": "system", "content": JARVIS_SYSTEM_PROMPT},
+                        {"role": "system", "content": context},
+                        {"role": "user", "content": message.message}
+                    ],
+                    "max_tokens": 500,
+                    "temperature": 0.7
+                }
+            )
+            
+            if response.status_code != 200:
+                logger.error(f"AI API error: {response.status_code} - {response.text}")
+                raise HTTPException(status_code=500, detail="AI service temporarily unavailable")
+            
+            data = response.json()
+            ai_response = data["choices"][0]["message"]["content"]
         
         # Generate follow-up suggestions
         suggestions = []
@@ -839,6 +853,9 @@ async def chat_with_jarvis(message: ChatMessage, user: dict = Depends(get_curren
         
         return ChatResponse(response=ai_response, suggestions=suggestions)
         
+    except httpx.TimeoutException:
+        logger.error("AI API timeout")
+        raise HTTPException(status_code=500, detail="AI service timed out")
     except Exception as e:
         logger.error(f"Jarvis AI error: {e}")
         raise HTTPException(status_code=500, detail="AI service temporarily unavailable")
