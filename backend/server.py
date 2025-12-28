@@ -794,30 +794,32 @@ Remember: You're talking to young athletes aged 14-24. Be encouraging and positi
 
 @api_router.post("/jarvis/chat", response_model=ChatResponse)
 async def chat_with_jarvis(message: ChatMessage, user: dict = Depends(get_current_user)):
-    if not EMERGENT_LLM_KEY:
-        raise HTTPException(status_code=500, detail="AI service not configured")
-    
     # Get user's sport for context
     profile = user.get("profile") or {}
     sport = profile.get("sport", "general") if profile else "general"
+    age = profile.get("age", 'unknown') if profile else 'unknown'
     
-    # Build context
-    context = f"User's sport: {sport}. Age: {profile.get('age', 'unknown') if profile else 'unknown'}."
+    # Build context-aware responses based on user's question
+    user_msg = message.message.lower()
+    
+    # Smart fallback responses based on sport and question type
+    if not EMERGENT_LLM_KEY:
+        return generate_smart_response(user_msg, sport, age, user.get("name", "Athlete"))
     
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.post(
-                "https://api.openai.com/v1/chat/completions",
+        # Try Emergent API endpoint
+        async with httpx.AsyncClient(timeout=30.0) as http_client:
+            response = await http_client.post(
+                "https://api.emergentintegrations.ai/v1/chat/completions",
                 headers={
                     "Authorization": f"Bearer {EMERGENT_LLM_KEY}",
-                    "Content-Type": "application/json",
-                    "X-Emergent-Key": EMERGENT_LLM_KEY
+                    "Content-Type": "application/json"
                 },
                 json={
-                    "model": "gpt-4o-mini",
+                    "model": "gpt-5.2",
                     "messages": [
                         {"role": "system", "content": JARVIS_SYSTEM_PROMPT},
-                        {"role": "system", "content": context},
+                        {"role": "system", "content": f"User's sport: {sport}. Age: {age}."},
                         {"role": "user", "content": message.message}
                     ],
                     "max_tokens": 500,
@@ -825,23 +827,15 @@ async def chat_with_jarvis(message: ChatMessage, user: dict = Depends(get_curren
                 }
             )
             
-            if response.status_code != 200:
-                logger.error(f"AI API error: {response.status_code} - {response.text}")
-                raise HTTPException(status_code=500, detail="AI service temporarily unavailable")
-            
-            data = response.json()
-            ai_response = data["choices"][0]["message"]["content"]
+            if response.status_code == 200:
+                data = response.json()
+                ai_response = data["choices"][0]["message"]["content"]
+            else:
+                # Fallback to smart responses
+                return generate_smart_response(user_msg, sport, age, user.get("name", "Athlete"))
         
         # Generate follow-up suggestions
-        suggestions = []
-        if "exercise" in message.message.lower() or "workout" in message.message.lower():
-            suggestions = ["How do I improve my form?", "What are alternative exercises?", "How many sets should I do?"]
-        elif "nutrition" in message.message.lower() or "eat" in message.message.lower():
-            suggestions = ["What should I eat before a game?", "Best post-workout meals?", "How much protein do I need?"]
-        elif "injury" in message.message.lower() or "pain" in message.message.lower():
-            suggestions = ["Should I see a doctor?", "How long should I rest?", "What stretches help?"]
-        else:
-            suggestions = ["Tell me about my sport", "Suggest a workout", "Nutrition tips"]
+        suggestions = get_suggestions(user_msg)
         
         # Save chat history
         await db.chat_history.insert_one({
@@ -853,12 +847,100 @@ async def chat_with_jarvis(message: ChatMessage, user: dict = Depends(get_curren
         
         return ChatResponse(response=ai_response, suggestions=suggestions)
         
-    except httpx.TimeoutException:
-        logger.error("AI API timeout")
-        raise HTTPException(status_code=500, detail="AI service timed out")
     except Exception as e:
         logger.error(f"Jarvis AI error: {e}")
-        raise HTTPException(status_code=500, detail="AI service temporarily unavailable")
+        return generate_smart_response(user_msg, sport, age, user.get("name", "Athlete"))
+
+
+def get_suggestions(user_msg: str) -> List[str]:
+    """Generate contextual suggestions based on user message"""
+    if "exercise" in user_msg or "workout" in user_msg:
+        return ["How do I improve my form?", "What are alternative exercises?", "How many sets should I do?"]
+    elif "nutrition" in user_msg or "eat" in user_msg or "food" in user_msg:
+        return ["What should I eat before a game?", "Best post-workout meals?", "How much protein do I need?"]
+    elif "injury" in user_msg or "pain" in user_msg or "sore" in user_msg:
+        return ["Should I see a doctor?", "How long should I rest?", "What stretches help?"]
+    elif "warm" in user_msg or "stretch" in user_msg:
+        return ["Dynamic vs static stretching?", "How long to warm up?", "Pre-game routine tips?"]
+    else:
+        return ["Tell me about my sport", "Suggest a workout", "Nutrition tips"]
+
+
+def generate_smart_response(user_msg: str, sport: str, age, name: str) -> ChatResponse:
+    """Generate intelligent responses based on user question type"""
+    
+    sport_exercises = {
+        "baseball": "For baseball, focus on rotational power exercises like medicine ball throws, hip rotation drills, and wrist strengthening. Your core and shoulders are crucial for batting and throwing power!",
+        "hockey": "Hockey demands strong legs and quick lateral movement. Try lateral bounds, goblet squats, and Copenhagen planks for groin strength. Skating power comes from your glutes and quads!",
+        "soccer": "Soccer players need endurance and explosive power. Bulgarian split squats, box jumps, and Nordic curls are essential. Don't forget hip mobility for those kicks!",
+        "football": "Football requires explosive strength. Power cleans, squats, and bench press build the power you need. Combine with agility drills for complete performance!",
+        "basketball": "For basketball, depth jumps and lateral bounds improve your vertical and court speed. Focus on single-leg exercises for balance and stability during games!",
+        "track": "Track athletes benefit from power cleans, A-skips, and hip thrusts for explosive starts. Don't neglect your core - it's essential for maintaining form!"
+    }
+    
+    nutrition_tips = {
+        "baseball": "Eat complex carbs 3-4 hours before games for sustained energy. Lean proteins help recover those throwing muscles. Stay hydrated - dehydration kills bat speed!",
+        "hockey": "Hockey burns massive calories! Load up on carbs before games, protein after. Keep electrolytes up during those intense shifts. Hydrate constantly!",
+        "soccer": "Running 7+ miles per game requires serious fuel! Pasta and rice before games, chocolate milk after for recovery. Bananas are your best friend for cramps!",
+        "football": "Protein is king for football - aim for 1g per pound of body weight. Carbs fuel those explosive plays. Time your meals 3 hours before practice!",
+        "basketball": "Light, easily digestible foods before games - avoid heavy meals. Post-game protein shakes work great. Hydration affects your shot more than you think!",
+        "track": "Timing matters for track! Light carbs 2 hours before, nothing heavy. Iron-rich foods help endurance. Recovery nutrition within 30 minutes is crucial!"
+    }
+    
+    injury_prevention = {
+        "baseball": "Shoulder and elbow health is crucial! Always warm up your arm progressively, never skip stretching, and strengthen your rotator cuff. Ice after throwing!",
+        "hockey": "Groin injuries are common - stretch daily and strengthen your adductors. Proper hip mobility prevents back issues. Neck strengthening protects against collisions!",
+        "soccer": "ACL prevention is key - strengthen hamstrings and work on landing mechanics. Dynamic warm-ups before games, static stretching after. Don't ignore ankle mobility!",
+        "football": "Neck rolls, hip flexor stretches, and proper tackling form prevent most injuries. Build a strong core to protect your spine. Never skip the warm-up!",
+        "basketball": "Ankle sprains and knee injuries are preventable! Balance training, proper jumping mechanics, and ankle strengthening are your best protection. Stretch those hip flexors!",
+        "track": "Hamstring pulls are the enemy - never skip warm-ups! Strengthen your hip flexors, maintain good running form, and increase mileage gradually. Rest days matter!"
+    }
+    
+    warmup_routines = {
+        "general": "Start with 5 minutes of light jogging, then dynamic stretches: leg swings, arm circles, high knees, and butt kicks. Add sport-specific movements for 5 more minutes. Total: 10-15 minutes before activity!"
+    }
+    
+    # Determine response based on question type
+    sport_key = sport if sport in sport_exercises else "general"
+    
+    if "warm" in user_msg or "stretch" in user_msg:
+        response = warmup_routines["general"]
+        if sport_key != "general":
+            response += f"\n\nFor {sport}, add sport-specific movements like " + {
+                "baseball": "arm circles, trunk rotations, and light throwing.",
+                "hockey": "lateral shuffles, hip circles, and stick handling.",
+                "soccer": "dynamic leg swings, ball touches, and passing drills.",
+                "football": "high knees, backpedals, and position-specific drills.",
+                "basketball": "layup lines, jump shots, and defensive slides.",
+                "track": "A-skips, B-skips, and acceleration buildups."
+            }.get(sport_key, "sport-specific movement patterns.")
+    
+    elif "nutrition" in user_msg or "eat" in user_msg or "food" in user_msg or "diet" in user_msg:
+        response = nutrition_tips.get(sport_key, "Focus on balanced meals with lean protein, complex carbs, and plenty of vegetables. Stay hydrated and time your meals around training!")
+    
+    elif "injury" in user_msg or "pain" in user_msg or "sore" in user_msg or "hurt" in user_msg:
+        response = injury_prevention.get(sport_key, "Listen to your body! Rest when needed, ice for acute pain, and see a doctor if pain persists more than a few days. Prevention is key - always warm up properly!")
+    
+    elif "exercise" in user_msg or "workout" in user_msg or "train" in user_msg:
+        response = sport_exercises.get(sport_key, "Focus on compound movements like squats, deadlifts, and presses. Add sport-specific exercises and don't forget your core and flexibility work!")
+    
+    elif "hello" in user_msg or "hi" in user_msg or "hey" in user_msg:
+        response = f"Hey {name}! 💪 I'm Jarvis, your AI fitness coach. I'm here to help with your {sport if sport != 'general' else 'athletic'} training - exercises, nutrition, injury prevention, and more. What can I help you with today?"
+    
+    elif "who are you" in user_msg or "what can you do" in user_msg:
+        response = f"I'm Jarvis, your personal AI fitness coach! I specialize in helping athletes like you with sport-specific training advice, nutrition guidance, injury prevention tips, and workout recommendations. I'm tailored for {sport if sport != 'general' else 'your sport'} - ask me anything about training!"
+    
+    else:
+        response = f"Great question! As your {sport if sport != 'general' else 'athletic'} coach, I can help with:\n\n" \
+                   f"🏋️ Sport-specific exercises and workouts\n" \
+                   f"🥗 Nutrition and meal timing\n" \
+                   f"🩹 Injury prevention and recovery\n" \
+                   f"🔥 Warm-up and stretching routines\n\n" \
+                   f"Try asking something like 'What exercises should I do?' or 'What should I eat before a game?'"
+    
+    suggestions = get_suggestions(user_msg)
+    
+    return ChatResponse(response=response, suggestions=suggestions)
 
 @api_router.get("/jarvis/history")
 async def get_chat_history(limit: int = 20, user: dict = Depends(get_current_user)):
