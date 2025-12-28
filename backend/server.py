@@ -13,7 +13,6 @@ from datetime import datetime, timezone, timedelta
 import bcrypt
 import jwt
 import httpx
-from openai import AsyncOpenAI
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -28,9 +27,9 @@ JWT_SECRET = os.environ.get('JWT_SECRET', 'fitacademy_secret_key_2024')
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 24 * 7  # 7 days
 
-# OpenAI Configuration
+# Emergent LLM Configuration
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
-openai_client = AsyncOpenAI(api_key=EMERGENT_LLM_KEY) if EMERGENT_LLM_KEY else None
+EMERGENT_LLM_ENDPOINT = "https://api.emergentintegrations.com/v1/chat/completions"
 
 # Stripe Configuration
 STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
