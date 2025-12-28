@@ -1,53 +1,113 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React from "react";
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { Toaster } from "./components/ui/sonner";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+// Pages
+import Landing from "./pages/Landing";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Onboarding from "./pages/Onboarding";
+import Dashboard from "./pages/Dashboard";
+import Exercises from "./pages/Exercises";
+import WorkoutCalendar from "./pages/WorkoutCalendar";
+import Jarvis from "./pages/Jarvis";
+import Subscription from "./pages/Subscription";
+import SubscriptionSuccess from "./pages/SubscriptionSuccess";
+import Profile from "./pages/Profile";
+import AuthCallback from "./pages/AuthCallback";
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+import "./App.css";
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+// Protected Route wrapper
+const ProtectedRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-neon-green font-heading text-xl animate-pulse">
+          Loading...
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return children;
+};
+
+// App Router with session_id detection
+function AppRouter() {
+  const location = useLocation();
+  
+  // Check URL fragment for session_id (synchronous check for Emergent Auth)
+  if (location.hash?.includes('session_id=')) {
+    return <AuthCallback />;
+  }
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/auth/callback" element={<AuthCallback />} />
+      
+      {/* Protected Routes */}
+      <Route path="/onboarding" element={
+        <ProtectedRoute><Onboarding /></ProtectedRoute>
+      } />
+      <Route path="/dashboard" element={
+        <ProtectedRoute><Dashboard /></ProtectedRoute>
+      } />
+      <Route path="/exercises" element={
+        <ProtectedRoute><Exercises /></ProtectedRoute>
+      } />
+      <Route path="/exercises/:sport" element={
+        <ProtectedRoute><Exercises /></ProtectedRoute>
+      } />
+      <Route path="/calendar" element={
+        <ProtectedRoute><WorkoutCalendar /></ProtectedRoute>
+      } />
+      <Route path="/jarvis" element={
+        <ProtectedRoute><Jarvis /></ProtectedRoute>
+      } />
+      <Route path="/subscription" element={
+        <ProtectedRoute><Subscription /></ProtectedRoute>
+      } />
+      <Route path="/subscription/success" element={
+        <ProtectedRoute><SubscriptionSuccess /></ProtectedRoute>
+      } />
+      <Route path="/profile" element={
+        <ProtectedRoute><Profile /></ProtectedRoute>
+      } />
+    </Routes>
   );
-};
+}
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <div className="App min-h-screen bg-background">
+          <AppRouter />
+          <Toaster 
+            position="top-right" 
+            toastOptions={{
+              style: {
+                background: '#18181b',
+                border: '1px solid #39FF14',
+                color: '#fff',
+              },
+            }}
+          />
+        </div>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
