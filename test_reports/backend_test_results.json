@@ -1,146 +1,146 @@
 {
   "total_tests": 23,
-  "passed_tests": 19,
-  "failed_tests": 4,
-  "success_rate": 82.6086956521739,
+  "passed_tests": 21,
+  "failed_tests": 2,
+  "success_rate": 91.30434782608695,
   "test_results": [
     {
       "test": "Get Sports List",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-12-28T19:46:47.782709"
+      "timestamp": "2025-12-28T19:59:33.648601"
     },
     {
       "test": "All 6 sports present",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-28T19:46:47.783393"
+      "timestamp": "2025-12-28T19:59:33.649176"
     },
     {
       "test": "User Registration",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-12-28T19:46:48.079732"
+      "timestamp": "2025-12-28T19:59:33.904356"
     },
     {
       "test": "Registration returns token",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-28T19:46:48.080410"
+      "timestamp": "2025-12-28T19:59:33.904990"
     },
     {
       "test": "Get Current User",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-12-28T19:46:48.111304"
+      "timestamp": "2025-12-28T19:59:33.939747"
     },
     {
       "test": "User data returned",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-28T19:46:48.111983"
+      "timestamp": "2025-12-28T19:59:33.940509"
     },
     {
       "test": "Update Profile",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-12-28T19:46:48.153940"
+      "timestamp": "2025-12-28T19:59:33.983785"
     },
     {
       "test": "Profile data saved correctly",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-28T19:46:48.154590"
+      "timestamp": "2025-12-28T19:59:33.984473"
     },
     {
       "test": "Get Baseball Exercises",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-12-28T19:46:48.192375"
+      "timestamp": "2025-12-28T19:59:34.026570"
     },
     {
       "test": "Baseball exercises returned",
       "success": true,
       "details": "Got 5 exercises",
-      "timestamp": "2025-12-28T19:46:48.192995"
+      "timestamp": "2025-12-28T19:59:34.027196"
     },
     {
       "test": "Exercise structure valid",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-28T19:46:48.193006"
+      "timestamp": "2025-12-28T19:59:34.027208"
     },
     {
       "test": "Get All Exercises",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-12-28T19:46:48.229900"
+      "timestamp": "2025-12-28T19:59:34.061655"
     },
     {
       "test": "Exercises from all sports",
       "success": true,
       "details": "Found 6 sports",
-      "timestamp": "2025-12-28T19:46:48.230635"
+      "timestamp": "2025-12-28T19:59:34.062355"
     },
     {
       "test": "Jarvis Chat",
-      "success": false,
-      "details": "Status: 520 (expected 200) - AI service temporarily unavailable",
-      "timestamp": "2025-12-28T19:46:48.526632"
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2025-12-28T19:59:34.165929"
     },
     {
       "test": "Jarvis responds with content",
-      "success": false,
-      "details": "No response field",
-      "timestamp": "2025-12-28T19:46:48.527357"
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-28T19:59:34.166648"
     },
     {
       "test": "Get Today's Workout",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-12-28T19:46:48.562889"
+      "timestamp": "2025-12-28T19:59:34.204557"
     },
     {
       "test": "Workout endpoint responds",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-28T19:46:48.563460"
+      "timestamp": "2025-12-28T19:59:34.205206"
     },
     {
       "test": "Get Progress Stats",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-12-28T19:46:48.598387"
+      "timestamp": "2025-12-28T19:59:34.241740"
     },
     {
       "test": "Progress stats returned",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-28T19:46:48.599066"
+      "timestamp": "2025-12-28T19:59:34.242437"
     },
     {
       "test": "Create Subscription",
       "success": false,
       "details": "Status: 404 (expected 200) - Not Found",
-      "timestamp": "2025-12-28T19:46:48.630862"
+      "timestamp": "2025-12-28T19:59:34.277965"
     },
     {
       "test": "Subscription checkout URL returned",
       "success": false,
       "details": "No checkout_url in response",
-      "timestamp": "2025-12-28T19:46:48.631405"
+      "timestamp": "2025-12-28T19:59:34.278567"
     },
     {
       "test": "User Login",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-12-28T19:46:48.888188"
+      "timestamp": "2025-12-28T19:59:34.534319"
     },
     {
       "test": "Login returns token",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-28T19:46:48.888888"
+      "timestamp": "2025-12-28T19:59:34.535024"
     }
   ]
 }
