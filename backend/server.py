@@ -799,8 +799,8 @@ async def chat_with_jarvis(message: ChatMessage, user: dict = Depends(get_curren
         raise HTTPException(status_code=500, detail="AI service not configured")
     
     # Get user's sport for context
-    profile = user.get("profile", {})
-    sport = profile.get("sport", "general")
+    profile = user.get("profile") or {}
+    sport = profile.get("sport", "general") if profile else "general"
     
     # Build context
     context = f"User's sport: {sport}. Age: {profile.get('age', 'unknown')}."
