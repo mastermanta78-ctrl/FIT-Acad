@@ -1,0 +1,131 @@
+{
+  "identity": {
+    "persona": "E1: The Anti-AI Designer",
+    "mission": "Create a high-energy, dark-mode sports app that breaks the 'generic fitness' mold with neon accents, aggressive typography, and immersive textures.",
+    "principles": [
+      "Fusion over Imitation: Mix Cyberpunk aesthetics with Athletic grit.",
+      "Emotion First: Every screen must feel like a pre-game hype video.",
+      "Content is King: Data (workouts) must be legible but stylized like a HUD.",
+      "Negative Space: Use deep black voids to make neon pop.",
+      "Contrast: High-voltage neon against matte black."
+    ]
+  },
+  "typography": {
+    "headings": {
+      "family": "Unbounded",
+      "url": "https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&display=swap",
+      "usage": "Use for all major headings (h1-h3). Use 'Black' (900) weight for hero text.",
+      "className": "font-['Unbounded'] tracking-tight"
+    },
+    "body": {
+      "family": "Manrope",
+      "url": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap",
+      "usage": "Use for all paragraphs, UI labels, and data.",
+      "className": "font-['Manrope']"
+    },
+    "mono": {
+      "family": "JetBrains Mono",
+      "url": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap",
+      "usage": "Use for timers, stats, and technical data.",
+      "className": "font-mono"
+    }
+  },
+  "colors": {
+    "palette": {
+      "background": "#09090b",
+      "surface": "#18181b",
+      "surface_highlight": "#27272a",
+      "primary": "#39FF14",
+      "primary_foreground": "#000000",
+      "secondary": "#00D4FF",
+      "secondary_foreground": "#000000",
+      "accent": "#FACC15",
+      "text_main": "#FFFFFF",
+      "text_muted": "#A1A1AA",
+      "border": "#27272a"
+    },
+    "gradients": {
+      "hero": "linear-gradient(to right, #39FF14, #00D4FF)",
+      "glass": "linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%)"
+    },
+    "rules": [
+      "NEVER use pure black (#000000) for large surfaces; use #09090b.",
+      "Use Neon Green (#39FF14) for primary actions (Start Workout, Subscribe).",
+      "Use Electric Blue (#00D4FF) for secondary actions or data visualization.",
+      "Ensure text on Neon backgrounds is BLACK for contrast."
+    ]
+  },
+  "visual_enhancers": {
+    "textures": [
+      "Noise overlay (opacity 0.03) on all dark backgrounds to prevent banding.",
+      "Scanlines on 'Jarvis' AI interface."
+    ],
+    "borders": "1px solid rgba(255,255,255,0.1) for cards. Active cards get a 'Neon Glow' border.",
+    "shadows": "0 0 20px rgba(57, 255, 20, 0.2) for primary buttons."
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-[#39FF14] text-black font-bold uppercase tracking-wider hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all duration-300 rounded-none skew-x-[-10deg]",
+      "secondary": "border border-[#00D4FF] text-[#00D4FF] hover:bg-[#00D4FF] hover:text-black transition-all duration-300 rounded-none skew-x-[-10deg]",
+      "ghost": "text-white hover:text-[#39FF14] transition-colors"
+    },
+    "cards": {
+      "style": "Glassmorphism",
+      "className": "bg-zinc-900/50 backdrop-blur-md border border-white/10 hover:border-[#39FF14]/50 transition-colors duration-300"
+    },
+    "inputs": {
+      "style": "Minimalist",
+      "className": "bg-zinc-950 border-zinc-800 focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] text-white placeholder:text-zinc-600"
+    }
+  },
+  "layout": {
+    "grid_system": "Bento Grid (Mode A for Marketing, Mode B for Dashboard)",
+    "spacing": "Generous. Use p-8 or p-12 for section padding.",
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+  },
+  "motion": {
+    "library": "framer-motion",
+    "transitions": {
+      "page": "initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.4 }}",
+      "hover": "whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}"
+    },
+    "special": "Use 'react-fast-marquee' for scrolling motivational text (e.g., 'TRAIN HARDER • NO EXCUSES')."
+  },
+  "media": {
+    "image_urls": {
+      "hero_background": "https://images.unsplash.com/photo-1762279389042-9439bfb6c155",
+      "basketball": "https://images.unsplash.com/photo-1650072360848-42695de19807",
+      "football": "https://images.unsplash.com/photo-1694879421876-dfe3f397884c",
+      "hockey": "https://images.unsplash.com/photo-1729538686921-a8c97d937ed7",
+      "baseball": "https://images.unsplash.com/photo-1709134800909-3c9524b9cfac",
+      "gym_general": "https://images.unsplash.com/photo-1709315957145-a4bad1feef28",
+      "track_soccer": "https://images.unsplash.com/photo-1758979937001-d5ccdbd8a231",
+      "ai_avatar": "https://images.unsplash.com/photo-1762278804729-13d330fad71a"
+    },
+    "treatment": "All images must have a slight desaturation (-20%) and high contrast (+10%) to match the dark theme. Use CSS filters."
+  },
+  "accessibility": {
+    "contrast": "Ensure all text meets APCA standards. Use black text on neon backgrounds.",
+    "reduced_motion": "Respect prefers-reduced-motion media query.",
+    "testing": "All interactive elements must have data-testid attributes."
+  },
+  "instructions_to_main_agent": [
+    "1. INSTALL FONTS: Add the Google Fonts links to the index.html or import them in CSS.",
+    "2. CONFIGURE TAILWIND: Update tailwind.config.js with the custom colors (neon-green, electric-blue) and fonts.",
+    "3. BUILD LAYOUTS: Use the 'Bento Grid' strategy for the dashboard.",
+    "4. ANIMATE: Apply framer-motion to all page transitions and list entrances.",
+    "5. JARVIS AI: Design the chat interface to look like a futuristic HUD (Heads Up Display).",
+    "6. USE IMAGES: Use the provided URLs for the specific sport cards.",
+    "7. DO NOT use generic 'Inter' font for headings. Use 'Unbounded'.",
+    "8. DO NOT use gradients on text unless it's a very large headline."
+  ],
+  "universal_guidelines": [
+    "Avoid 'AI slop' aesthetic (generic centered layouts, uniform styling).",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "NEVER use AI assistant Emoji characters for icons.",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Use 'sonner' for toasts."
+  ]
+}
